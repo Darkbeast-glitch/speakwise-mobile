@@ -73,6 +73,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (loc.contains('/events/') || loc.contains('/event/')) {
         final segments = uri.pathSegments;
         if (segments.length >= 2) {
+          if (segments[1] == 'all') {
+            final category = uri.queryParameters['category'] ?? 'all';
+            return AllEventsScreen(initialCategory: category);
+          }
           return EventDetailsScreen(eventId: segments[1]);
         }
       }
@@ -138,6 +142,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
+        path: '/events/all',
+        builder: (context, state) {
+          final category = state.uri.queryParameters['category'] ?? 'all';
+          return AllEventsScreen(initialCategory: category);
+        },
+      ),
+      GoRoute(
         path: '/event/:id',
         builder: (context, state) {
           final eventId = state.pathParameters['id'] ?? 'pycon-gh-2027';
@@ -157,13 +168,6 @@ final routerProvider = Provider<GoRouter>((ref) {
             eventId: eventId,
             initialEvent: initialEvent,
           );
-        },
-      ),
-      GoRoute(
-        path: '/events/all',
-        builder: (context, state) {
-          final category = state.uri.queryParameters['category'] ?? 'all';
-          return AllEventsScreen(initialCategory: category);
         },
       ),
       GoRoute(
