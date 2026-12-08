@@ -76,6 +76,9 @@ class _TestAuthRemoteDataSource implements AuthRemoteDataSource {
   Future<void> logout() async {}
 
   @override
+  Future<void> deleteAccount() async {}
+
+  @override
   Future<bool> validateSession() async => true;
 
   @override

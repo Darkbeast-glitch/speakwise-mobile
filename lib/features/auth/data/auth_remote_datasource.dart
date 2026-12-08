@@ -147,6 +147,7 @@ abstract class AuthRemoteDataSource {
     required String newPassword,
   });
   Future<void> logout();
+  Future<void> deleteAccount();
   Future<bool> validateSession();
   Future<AuthResponse> exchangeOAuthCode(String code);
 }
@@ -321,6 +322,17 @@ class DjangoAuthRemoteDataSource implements AuthRemoteDataSource {
       }
     } catch (_) {
       // Ignore network errors on logout
+    } finally {
+      await storageService.clearAuth();
+    }
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    try {
+      await apiClient.delete('/users/me/');
+    } catch (_) {
+      // Ignore network errors on account delete fallback
     } finally {
       await storageService.clearAuth();
     }

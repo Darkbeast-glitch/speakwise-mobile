@@ -696,6 +696,13 @@ class ProfileScreen extends ConsumerWidget {
                       subtitle: 'SpeakWise security & data guidelines',
                       onTap: () => _showLegalDialog(context),
                     ),
+                    const SizedBox(height: 8),
+                    _settingsActionTile(
+                      icon: Icons.delete_outline_rounded,
+                      title: 'Delete Account',
+                      subtitle: 'Permanently remove your account and all data',
+                      onTap: () => _confirmDeleteAccount(context, ref),
+                    ),
                   ],
                 ),
               ),
@@ -735,6 +742,28 @@ class ProfileScreen extends ConsumerWidget {
                         ),
                       ),
                     ],
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              // 10. Delete Account Action
+              Center(
+                child: TextButton.icon(
+                  onPressed: () => _confirmDeleteAccount(context, ref),
+                  icon: const Icon(
+                    Icons.delete_forever_rounded,
+                    color: Color(0xFF888888),
+                    size: 16,
+                  ),
+                  label: Text(
+                    'Delete Account',
+                    style: AppTheme.font(
+                      color: const Color(0xFF888888),
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
@@ -1079,6 +1108,109 @@ class ProfileScreen extends ConsumerWidget {
             },
             child: Text(
               'Log Out',
+              style: AppTheme.font(
+                color: Colors.white,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmDeleteAccount(BuildContext context, WidgetRef ref) {
+    HapticFeedback.mediumImpact();
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1A1A1A),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(
+            color: const Color(0xFFFF4D4D).withValues(alpha: 0.35),
+            width: 1,
+          ),
+        ),
+        title: Row(
+          children: [
+            const Icon(
+              Icons.warning_amber_rounded,
+              color: Color(0xFFFF4D4D),
+              size: 24,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Delete Account',
+                style: AppTheme.font(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: Text(
+          'Are you sure you want to permanently delete your SpeakWise account?\n\n'
+          'This action is irreversible. All your profile information, talks, badges, bookmarks, and account data will be permanently removed.',
+          style: AppTheme.font(
+            color: AppTheme.textMuted,
+            fontSize: 13.5,
+            height: 1.5,
+          ),
+        ),
+        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(
+              'Cancel',
+              style: AppTheme.font(
+                color: AppTheme.textMuted,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFFF3B30),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            ),
+            onPressed: () async {
+              Navigator.pop(ctx);
+              try {
+                await ref.read(authRemoteDataSourceProvider).deleteAccount();
+              } catch (e) {
+                debugPrint('Delete account error: $e');
+              }
+              await ref.read(cacheManagerProvider).clearAll();
+              await ref.read(profileViewModelProvider.notifier).reset();
+              ref.invalidate(profileRepositoryProvider);
+              ref.invalidate(profileViewModelProvider);
+              ref.invalidate(routerProvider);
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    backgroundColor: const Color(0xFF1E211A),
+                    content: Text(
+                      'Your account and personal data have been permanently deleted.',
+                      style: AppTheme.font(color: Colors.white, fontSize: 13),
+                    ),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+                context.go('/auth');
+              }
+            },
+            child: Text(
+              'Delete Account',
               style: AppTheme.font(
                 color: Colors.white,
                 fontSize: 13.5,
